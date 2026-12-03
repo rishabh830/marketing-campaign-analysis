@@ -1,0 +1,41 @@
+// Power BI measures for marketing_campaigns_clean
+// Modeling -> New measure, then paste ONE measure at a time.
+// If your table has a different name in the Data pane, change 'marketing_campaigns_clean' below.
+
+Total Spend = SUM ( marketing_campaigns_clean[spend] )
+
+Total Revenue = SUM ( marketing_campaigns_clean[revenue] )
+
+Total Profit = [Total Revenue] - [Total Spend]
+
+ROI % = DIVIDE ( [Total Revenue] - [Total Spend], [Total Spend] )
+
+// Named "Total ROAS" / "Overall CPA" because the table already has columns
+// named roas and cpa, and Power BI names are case-insensitive.
+Total ROAS = DIVIDE ( [Total Revenue], [Total Spend] )
+
+Total Conversions = SUM ( marketing_campaigns_clean[conversions] )
+
+Total Clicks = SUM ( marketing_campaigns_clean[clicks] )
+
+Conversion Rate % = DIVIDE ( [Total Conversions], [Total Clicks] )
+
+Overall CPA = DIVIDE ( [Total Spend], [Total Conversions] )
+
+Campaigns = COUNTROWS ( marketing_campaigns_clean )
+
+Loss-Making Campaigns =
+CALCULATE ( [Campaigns], marketing_campaigns_clean[roas] < 1 )
+
+Overspent Campaigns =
+CALCULATE ( [Campaigns], marketing_campaigns_clean[spend] > marketing_campaigns_clean[budget] )
+
+Overall ROI % =
+CALCULATE ( [ROI %], ALL ( marketing_campaigns_clean ) )
+
+ROI vs Overall (pp) = [ROI %] - [Overall ROI %]
+
+// Formatting (select the measure, then Measure tools ribbon):
+//   Total Spend, Total Revenue, Total Profit, CPA -> Currency, 0 decimals (CPA: 2)
+//   ROI %, Conversion Rate %, Overall ROI %, ROI vs Overall -> Percentage, 1 decimal (Conversion Rate: 2)
+//   ROAS -> Decimal number, 2 decimals
